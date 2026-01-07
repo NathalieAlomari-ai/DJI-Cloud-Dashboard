@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-01-01T12:00:00.000Z",
+  "topic": "thing/product/1581F5BKD225A00B0C01/osd",
+  "battery": {
+    "percentage": 85.5,
+    "voltage": 22.2,
+    "temperature": 28.5,
+    "state": "EXCELLENT"
+  },
+  "position": {
+    "latitude": 37.7749,
+    "longitude": -122.4194,
+    "accuracy": 1.5
+  },
+  "altitude": {
+    "absolute": 150.5,
+    "relative": 50.5
+  },
+  "speed": {
+    "horizontal": 8.2,
+    "vertical": 0.5,
+    "total": 8.22
+  },
+  "heading": 180,
+  "flightStatus": {
+    "mode": "P-GPS",
+    "isFlying": true,
+    "armed": true,
+    "gpsSignal": 5
+  }
+}
