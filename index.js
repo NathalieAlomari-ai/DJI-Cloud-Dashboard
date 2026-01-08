@@ -57,6 +57,9 @@ const SIMULATION_CONFIG = {
   BATTERY_DROP_AMOUNT_MIN: 5,
   BATTERY_DROP_AMOUNT_MAX: 15,
   
+  // Battery Zero Scenario
+  BATTERY_ZERO_SCENARIO_ENABLED: false,  // Toggle to trigger battery zero event
+  
   // Sensor errors
   INVALID_SENSOR_PROBABILITY: 0.03,
   
@@ -844,8 +847,31 @@ function startTelemetrySimulator() {
     if (simulatorState.altitude > 100) simulatorState.direction = -1;
     if (simulatorState.altitude < 0) simulatorState.direction = 1;
     
+    // ==== BATTERY ZERO SCENARIO ====
+    if (SIMULATION_CONFIG.BATTERY_ZERO_SCENARIO_ENABLED && simulatorState.battery.percentage > 0) {
+      // Instant battery depletion to 0%
+      simulatorState.battery.percentage = 0;
+      simulatorState.battery.voltage = 19.8;  // 3.3V per cell (cutoff voltage)
+      simulatorState.battery.remainingCapacityMah = 0;
+      simulatorState.battery.health_status = 'CRITICAL';
+      
+      console.log('🔋 [SIM] Battery sudden drop: -100%');
+      
+      // Generate critical alert
+      broadcastToWebSockets({
+        type: 'alert',
+        level: 'critical',
+        message: 'Critical: Battery depleted',
+        timestamp: new Date().toISOString()
+      });
+      
+      // Disable scenario after triggering once
+      SIMULATION_CONFIG.BATTERY_ZERO_SCENARIO_ENABLED = false;
+    }
+    
     // ==== BATTERY DROP ====
-    if (SIMULATION_CONFIG.EXTENDED_MODE && Math.random() < SIMULATION_CONFIG.BATTERY_DROP_PROBABILITY) {
+    if (SIMULATION_CONFIG.EXTENDED_MODE && !SIMULATION_CONFIG.BATTERY_ZERO_SCENARIO_ENABLED && 
+        Math.random() < SIMULATION_CONFIG.BATTERY_DROP_PROBABILITY) {
       const drop = SIMULATION_CONFIG.BATTERY_DROP_AMOUNT_MIN + 
                   Math.random() * (SIMULATION_CONFIG.BATTERY_DROP_AMOUNT_MAX - SIMULATION_CONFIG.BATTERY_DROP_AMOUNT_MIN);
       simulatorState.battery.percentage -= drop;
